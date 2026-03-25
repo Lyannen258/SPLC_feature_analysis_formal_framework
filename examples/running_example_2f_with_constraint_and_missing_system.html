@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>FeatureTheory-0.4</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>FeatureTraceFramework</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7808,10 +7808,8 @@ a.anchor-link {
 <span class="kn">import</span><span class="w"> </span><span class="nn">sympy.logic.boolalg</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alg</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">string</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pp</span>
 </pre></div>
 </div>
 </div>
@@ -7824,7 +7822,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Parameters">Parameters<a class="anchor-link" href="#Parameters">¶</a></h1><h2 id="Fundamental-features">Fundamental features<a class="anchor-link" href="#Fundamental-features">¶</a></h2>
+<h1 id="Parameters">Parameters<a class="anchor-link" href="#Parameters">¶</a></h1><h2 id="Fundamental-features">Fundamental features<a class="anchor-link" href="#Fundamental-features">¶</a></h2><p><strong>Note:</strong> Calculating four or more fundamental features may require significant processing time. This tool is a proof of concept and not intended for production use.</p>
 </div>
 </div>
 </div>
@@ -7912,8 +7910,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Cardinality constraints</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">CardinalityConstraint</span><span class="p">:</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">CardinalityConstraint</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">symbols</span><span class="p">,</span> <span class="n">at_least</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">at_most</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">symbols</span> <span class="o">=</span> <span class="n">symbols</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">at_least</span> <span class="o">=</span> <span class="n">at_least</span>
@@ -7924,31 +7921,24 @@ a.anchor-link {
     <span class="n">at_most</span> <span class="o">=</span> <span class="kc">None</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">cardinality_to_term</span><span class="p">(</span><span class="n">constraint</span><span class="p">:</span> <span class="n">CardinalityConstraint</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Converts a CardinalityConstraint to a Boolean expression</span>
-<span class="sd">    representing all assignments that satisfy the constraint.</span>
-<span class="sd">    """</span>
     <span class="nb">vars</span> <span class="o">=</span> <span class="n">constraint</span><span class="o">.</span><span class="n">symbols</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">vars</span><span class="p">)</span>
     <span class="n">valid_assignments</span> <span class="o">=</span> <span class="p">[]</span>
 
-    <span class="c1"># Generate all assignments of 0/1 for these symbols</span>
     <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="n">n</span><span class="p">):</span>
         <span class="n">count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">constraint</span><span class="o">.</span><span class="n">at_least</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="n">constraint</span><span class="o">.</span><span class="n">at_least</span><span class="p">:</span>
             <span class="k">continue</span>
         <span class="k">if</span> <span class="n">constraint</span><span class="o">.</span><span class="n">at_most</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="n">constraint</span><span class="o">.</span><span class="n">at_most</span><span class="p">:</span>
             <span class="k">continue</span>
-        <span class="c1"># Construct AND term for this assignment</span>
         <span class="n">term</span> <span class="o">=</span> <span class="n">And</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">v</span> <span class="k">if</span> <span class="n">val</span> <span class="k">else</span> <span class="n">Not</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="nb">vars</span><span class="p">,</span> <span class="n">values</span><span class="p">)])</span>
         <span class="n">valid_assignments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">term</span><span class="p">)</span>
     
     <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_assignments</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># constraint impossible</span>
-    <span class="c1"># Combine all assignments with OR</span>
+        <span class="k">return</span> <span class="kc">False</span>
     <span class="k">return</span> <span class="n">Or</span><span class="p">(</span><span class="o">*</span><span class="n">valid_assignments</span><span class="p">)</span>
 
-<span class="n">cardinality_constraints_list</span> <span class="o">=</span> <span class="p">[]</span> <span class="c1"># e.g. [CardinalityConstraint([f1, f2], at_least=1)]</span>
+<span class="n">cardinality_constraints_list</span> <span class="o">=</span> <span class="p">[]</span> <span class="c1"># e.g. [CardinalityConstraint([f_x, f_y], at_least=1)]</span>
 
 
 <span class="n">cardinality_constraints</span> <span class="o">=</span> <span class="n">true</span>
@@ -7997,7 +7987,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=217a2730-58e9-4b59-8881-1cdba0eb6768">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e4312121-573b-4343-accd-031e4dcbf21c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8006,7 +7996,21 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">nS</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">nF</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of systems (ignoring constraints): </span><span class="si">{</span><span class="n">nS</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Number of systems (ignoring constraints): 4
+</pre>
 </div>
 </div>
 </div>
@@ -8104,7 +8108,7 @@ a.anchor-link {
 </tr>
 <tr>
 <th>3</th>
-<td>{f_y, f_x}</td>
+<td>{f_x, f_y}</td>
 <td>f_x &amp; f_y</td>
 <td>11</td>
 <td>True</td>
@@ -8112,6 +8116,34 @@ a.anchor-link {
 </tbody>
 </table>
 </div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e823ccff-f75d-4aeb-86a3-4bb90c30f3b2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">nSc</span> <span class="o">=</span> <span class="n">system_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">system_frame</span><span class="p">[</span><span class="s2">"Can exist"</span><span class="p">]]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of systems under constraints: </span><span class="si">{</span><span class="n">nSc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Number of systems under constraints: 3
+</pre>
 </div>
 </div>
 </div>
@@ -8127,16 +8159,30 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3265f114-f72d-4e79-8a11-162df77e8d6b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f690d163-7bce-4fdc-8ea9-d8940b7b8a53">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">nT</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">nS</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of traces (ignoring constraints): </span><span class="si">{</span><span class="n">nT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Number of traces (ignoring constraints): 16
+</pre>
 </div>
 </div>
 </div>
@@ -8146,7 +8192,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame_no_constraints</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">,</span> <span class="s2">"Can Exist"</span><span class="p">,</span> <span class="s2">"Num Atoms"</span><span class="p">,</span> <span class="s2">"Contains Negation"</span><span class="p">,</span> <span class="s2">"Contains Conjunction"</span><span class="p">,</span> <span class="s2">"Contains Disjunction"</span><span class="p">])</span>
@@ -8176,7 +8222,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s1">'display.max_rows'</span><span class="p">,</span> <span class="mi">256</span><span class="p">)</span>
@@ -8215,7 +8261,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame_no_constraints</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">,</span> <span class="s2">"Can Exist"</span><span class="p">]]</span>
@@ -8229,7 +8275,7 @@ a.anchor-link {
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8288,7 +8334,7 @@ a.anchor-link {
 <tr>
 <th>3</th>
 <td>3</td>
-<td>{s_1, s_0}</td>
+<td>{s_0, s_1}</td>
 <td>0011</td>
 <td>~f_y</td>
 <td>(f_x &amp; ~f_y) | (~f_x &amp; ~f_y)</td>
@@ -8306,7 +8352,7 @@ a.anchor-link {
 <tr>
 <th>5</th>
 <td>5</td>
-<td>{s_2, s_0}</td>
+<td>{s_0, s_2}</td>
 <td>0101</td>
 <td>~f_x</td>
 <td>(f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8315,7 +8361,7 @@ a.anchor-link {
 <tr>
 <th>6</th>
 <td>6</td>
-<td>{s_1, s_2}</td>
+<td>{s_2, s_1}</td>
 <td>0110</td>
 <td>(f_x &amp; ~f_y) | (f_y &amp; ~f_x)</td>
 <td>(f_x &amp; ~f_y) | (f_y &amp; ~f_x)</td>
@@ -8324,7 +8370,7 @@ a.anchor-link {
 <tr>
 <th>7</th>
 <td>7</td>
-<td>{s_1, s_2, s_0}</td>
+<td>{s_0, s_2, s_1}</td>
 <td>0111</td>
 <td>~f_x | ~f_y</td>
 <td>(f_x &amp; ~f_y) | (f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8342,7 +8388,7 @@ a.anchor-link {
 <tr>
 <th>9</th>
 <td>9</td>
-<td>{s_3, s_0}</td>
+<td>{s_0, s_3}</td>
 <td>1001</td>
 <td>(f_x &amp; f_y) | (~f_x &amp; ~f_y)</td>
 <td>(f_x &amp; f_y) | (~f_x &amp; ~f_y)</td>
@@ -8360,7 +8406,7 @@ a.anchor-link {
 <tr>
 <th>11</th>
 <td>11</td>
-<td>{s_1, s_3, s_0}</td>
+<td>{s_0, s_1, s_3}</td>
 <td>1011</td>
 <td>f_x | ~f_y</td>
 <td>(f_x &amp; f_y) | (f_x &amp; ~f_y) | (~f_x &amp; ~f_y)</td>
@@ -8369,7 +8415,7 @@ a.anchor-link {
 <tr>
 <th>12</th>
 <td>12</td>
-<td>{s_3, s_2}</td>
+<td>{s_2, s_3}</td>
 <td>1100</td>
 <td>f_y</td>
 <td>(f_x &amp; f_y) | (f_y &amp; ~f_x)</td>
@@ -8378,7 +8424,7 @@ a.anchor-link {
 <tr>
 <th>13</th>
 <td>13</td>
-<td>{s_3, s_2, s_0}</td>
+<td>{s_0, s_2, s_3}</td>
 <td>1101</td>
 <td>f_y | ~f_x</td>
 <td>(f_x &amp; f_y) | (f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8387,7 +8433,7 @@ a.anchor-link {
 <tr>
 <th>14</th>
 <td>14</td>
-<td>{s_1, s_3, s_2}</td>
+<td>{s_2, s_1, s_3}</td>
 <td>1110</td>
 <td>f_x | f_y</td>
 <td>(f_x &amp; f_y) | (f_x &amp; ~f_y) | (f_y &amp; ~f_x)</td>
@@ -8396,7 +8442,7 @@ a.anchor-link {
 <tr>
 <th>15</th>
 <td>15</td>
-<td>{s_1, s_3, s_2, s_0}</td>
+<td>{s_0, s_2, s_1, s_3}</td>
 <td>1111</td>
 <td>True</td>
 <td>(f_x &amp; f_y) | (f_x &amp; ~f_y) | (f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8416,7 +8462,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="With-constraints">With constraints<a class="anchor-link" href="#With-constraints">¶</a></h2><p>Exclude traces that cannot exist under constraints and apply <em>simpl_c</em> using constraints as dontcare-term</p>
+<h2 id="With-constraints">With constraints<a class="anchor-link" href="#With-constraints">¶</a></h2><p>Exclude traces that cannot exist under constraints and apply <em>simpl_c</em> using constraints as dontcare-terms.</p>
 </div>
 </div>
 </div>
@@ -8425,13 +8471,13 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">,</span> <span class="s2">"Can Exist"</span><span class="p">,</span> <span class="s2">"Num Atoms"</span><span class="p">,</span> <span class="s2">"Contains Negation"</span><span class="p">,</span> <span class="s2">"Contains Conjunction"</span><span class="p">,</span> <span class="s2">"Contains Disjunction"</span><span class="p">])</span>
 
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">trace_frame_no_constraints</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
-    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Can Exist"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Can Exist"</span><span class="p">]:</span>
         <span class="n">simplified</span> <span class="o">=</span> <span class="n">alg</span><span class="o">.</span><span class="n">simplify_logic</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"lT(t_i) (simplified)"</span><span class="p">],</span> <span class="n">dontcare</span><span class="o">=~</span><span class="n">constraints</span><span class="p">)</span>
         <span class="n">entry</span> <span class="o">=</span> <span class="n">row</span>
         <span class="n">entry</span><span class="p">[[</span><span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"Num Atoms"</span><span class="p">,</span> <span class="s2">"Contains Negation"</span><span class="p">,</span> <span class="s2">"Contains Conjunction"</span><span class="p">,</span> <span class="s2">"Contains Disjunction"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">simplified</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">simplified</span><span class="o">.</span><span class="n">atoms</span><span class="p">()),</span> <span class="s2">"~"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">simplified</span><span class="p">),</span> <span class="s2">"&amp;"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">simplified</span><span class="p">),</span><span class="s2">"|"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">simplified</span><span class="p">)]</span>
@@ -8441,12 +8487,40 @@ a.anchor-link {
 </div>
 </div>
 </div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c35e60b9-0c54-4117-b5dc-5f320b05c99a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">nTc</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of traces under constraints: </span><span class="si">{</span><span class="n">nTc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Number of traces under constraints: 8
+</pre>
+</div>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9d230019-8065-4718-9cfd-e7e030050a18">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">]]</span>
@@ -8460,7 +8534,7 @@ a.anchor-link {
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[15]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8515,7 +8589,7 @@ a.anchor-link {
 <tr>
 <th>5</th>
 <td>5</td>
-<td>{s_2, s_0}</td>
+<td>{s_0, s_2}</td>
 <td>0101</td>
 <td>~f_x</td>
 <td>(f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8531,7 +8605,7 @@ a.anchor-link {
 <tr>
 <th>9</th>
 <td>9</td>
-<td>{s_3, s_0}</td>
+<td>{s_0, s_3}</td>
 <td>1001</td>
 <td>f_x | ~f_y</td>
 <td>(f_x &amp; f_y) | (~f_x &amp; ~f_y)</td>
@@ -8539,7 +8613,7 @@ a.anchor-link {
 <tr>
 <th>12</th>
 <td>12</td>
-<td>{s_3, s_2}</td>
+<td>{s_2, s_3}</td>
 <td>1100</td>
 <td>f_y</td>
 <td>(f_x &amp; f_y) | (f_y &amp; ~f_x)</td>
@@ -8547,7 +8621,7 @@ a.anchor-link {
 <tr>
 <th>13</th>
 <td>13</td>
-<td>{s_3, s_2, s_0}</td>
+<td>{s_0, s_2, s_3}</td>
 <td>1101</td>
 <td>True</td>
 <td>(f_x &amp; f_y) | (f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8577,7 +8651,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Impossible">Impossible<a class="anchor-link" href="#Impossible">¶</a></h3><p>We can observe a theoretical trace, which is contained in no system. We call it <em>Impossible</em>, because it cannot exist in reality.</p>
+<h3 id="Impossible">Impossible<a class="anchor-link" href="#Impossible">¶</a></h3><p>In the trace domain, we can observe a trace that is contained in no system. We call it <em>Impossible</em>, because it cannot exist in reality.</p>
 </div>
 </div>
 </div>
@@ -8586,10 +8660,11 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">impossible</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"lT(t_i) (simplified)"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">False</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of impossible traces: </span><span class="si">{</span><span class="n">impossible</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">impossible</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -8600,8 +8675,15 @@ a.anchor-link {
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Number of impossible traces: 1
+</pre>
+</div>
+</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8644,20 +8726,6 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2b9c8dbf-7fec-4fe3-a9fe-76916e3abbd5">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">num_impossible</span> <span class="o">=</span> <span class="mi">1</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c9cd86cd-deac-4d97-8607-65eb867ad64c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8665,7 +8733,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Core">Core<a class="anchor-link" href="#Core">¶</a></h3><p>The core is characterized by the bit map that contains only 1's, indicating that the trace is in all systems. The logical expression was simplified to <em>True</em>.</p>
+<h3 id="Core">Core<a class="anchor-link" href="#Core">¶</a></h3><p>The core is characterized by a simplified logical term that is always <em>True</em>, indicating that the trace is present in all systems.</p>
 </div>
 </div>
 </div>
@@ -8674,10 +8742,11 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">core</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"lT(t_i) (simplified)"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">True</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of core traces: </span><span class="si">{</span><span class="n">core</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">core</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -8688,8 +8757,15 @@ a.anchor-link {
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Number of core traces: 1
+</pre>
+</div>
+</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[17]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8720,7 +8796,7 @@ a.anchor-link {
 <tr>
 <th>13</th>
 <td>13</td>
-<td>{s_3, s_2, s_0}</td>
+<td>{s_0, s_2, s_3}</td>
 <td>1101</td>
 <td>True</td>
 <td>(f_x &amp; f_y) | (f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8728,20 +8804,6 @@ a.anchor-link {
 </tbody>
 </table>
 </div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=7ed30c0d-8cd7-4b19-b60a-f7b4ffa09bfe">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">num_core</span> <span class="o">=</span> <span class="mi">1</span>
-</pre></div>
 </div>
 </div>
 </div>
@@ -8824,7 +8886,7 @@ a.anchor-link {
 <tr>
 <th>12</th>
 <td>12</td>
-<td>{s_3, s_2}</td>
+<td>{s_2, s_3}</td>
 <td>1100</td>
 <td>f_y</td>
 <td>(f_x &amp; f_y) | (f_y &amp; ~f_x)</td>
@@ -8836,20 +8898,6 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a41d7f96-02cb-4b57-b4ad-6c781e9eb95a">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">num_f</span> <span class="o">=</span> <span class="n">nF</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7d2542ea-4c1e-4808-8341-a7647827ff9b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8857,7 +8905,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Not-traces">Not-traces<a class="anchor-link" href="#Not-traces">¶</a></h3><p>If the simplified expression contains a negation, but neither a conjunction or disjunction operation, it is a NOT-trace.</p>
+<h3 id="Not-traces">Not-traces<a class="anchor-link" href="#Not-traces">¶</a></h3><p>If the simplified expression contains a negation, but neither a conjunction or disjunction operation, it is a Not-trace.</p>
 </div>
 </div>
 </div>
@@ -8866,7 +8914,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">N_</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[((</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Negation"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Conjunction"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">False</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Disjunction"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">False</span><span class="p">))]</span>
@@ -8889,7 +8937,7 @@ a.anchor-link {
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[19]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8928,7 +8976,7 @@ a.anchor-link {
 <tr>
 <th>5</th>
 <td>5</td>
-<td>{s_2, s_0}</td>
+<td>{s_0, s_2}</td>
 <td>0101</td>
 <td>~f_x</td>
 <td>(f_y &amp; ~f_x) | (~f_x &amp; ~f_y)</td>
@@ -8940,20 +8988,6 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=7e2844ce-ee09-4e62-92bb-f248f667c064">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">num_n</span> <span class="o">=</span> <span class="n">nF</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=65d395af-09d0-4439-815d-eb5efcb0612f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8961,7 +8995,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="And-traces">And-traces<a class="anchor-link" href="#And-traces">¶</a></h3><p>When the simplified expression contains a conjunction, but not a disjunction, it is an AND-trace.</p>
+<h3 id="And-traces">And-traces<a class="anchor-link" href="#And-traces">¶</a></h3><p>When the simplified expression contains a conjunction, but not a disjunction, it is an And-trace.</p>
 </div>
 </div>
 </div>
@@ -8970,11 +9004,11 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">A</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[((</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Conjunction"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="o">~</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Disjunction"</span><span class="p">]))]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of And-traces counted: </span><span class="si">{</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of And-traces: </span><span class="si">{</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">A</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -8988,12 +9022,12 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Number of And-traces counted: 1
+<pre>Number of And-traces: 1
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[22]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9037,55 +9071,13 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=471637e1-c4eb-462a-a5a8-1aa25db27e79">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The number of And-traces can be calculated with the formula:</p>
-<p>$\sum \limits_{k=2}^n{{n \choose k} 2^n}$</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=843e9208-01d1-417f-8673-929f3667e456">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">num_a</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">nF</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
-    <span class="n">num_a</span> <span class="o">+=</span> <span class="n">math</span><span class="o">.</span><span class="n">comb</span><span class="p">(</span><span class="n">nF</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of And-traces calculated: </span><span class="si">{</span><span class="n">num_a</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Number of And-traces calculated: 4
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6c581692-dc30-4961-87fb-d9b42acaf545">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Or-traces">Or-traces<a class="anchor-link" href="#Or-traces">¶</a></h3><p>When the simplified expression contains a disjunction, but not a conjunction, it is an OR-trace.</p>
+<h3 id="Or-traces">Or-traces<a class="anchor-link" href="#Or-traces">¶</a></h3><p>When the simplified expression contains a disjunction, but not a conjunction, it is an Or-trace.</p>
 </div>
 </div>
 </div>
@@ -9094,11 +9086,11 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">O</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[((</span><span class="o">~</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Conjunction"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Disjunction"</span><span class="p">]))]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of Or-traces counted: </span><span class="si">{</span><span class="n">O</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of Or-traces: </span><span class="si">{</span><span class="n">O</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">O</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -9112,12 +9104,12 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Number of Or-traces counted: 1
+<pre>Number of Or-traces: 1
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[24]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[21]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9148,7 +9140,7 @@ a.anchor-link {
 <tr>
 <th>9</th>
 <td>9</td>
-<td>{s_3, s_0}</td>
+<td>{s_0, s_3}</td>
 <td>1001</td>
 <td>f_x | ~f_y</td>
 <td>(f_x &amp; f_y) | (~f_x &amp; ~f_y)</td>
@@ -9156,45 +9148,6 @@ a.anchor-link {
 </tbody>
 </table>
 </div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4ce8d909-7ef4-4245-85b2-c876fa56b717">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>There are as many Or-traces as there are And-traces:</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=afe8e9c8-1c3a-4ba8-9971-cd903d7b582f">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">num_o</span> <span class="o">=</span> <span class="n">num_a</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of Or-traces calculated: </span><span class="si">{</span><span class="n">num_o</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Number of Or-traces calculated: 4
-</pre>
 </div>
 </div>
 </div>
@@ -9215,11 +9168,11 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">compl</span> <span class="o">=</span> <span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Conjunction"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Contains Disjunction"</span><span class="p">]]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of complex traces counted: </span><span class="si">{</span><span class="n">compl</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of complex traces: </span><span class="si">{</span><span class="n">compl</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">compl</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (raw term)"</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -9233,12 +9186,12 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Number of complex traces counted: 0
+<pre>Number of complex traces: 0
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[26]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[22]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9280,7 +9233,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Make sure that every trace is covered by the categories above:</p>
+<h3 id="Category-coverage">Category coverage<a class="anchor-link" href="#Category-coverage">¶</a></h3><p>Test if every trace is covered by the categories above:</p>
 </div>
 </div>
 </div>
@@ -9289,7 +9242,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">number_traces_in_categories</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">impossible</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">F_</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">N_</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">O</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">compl</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -9334,7 +9287,7 @@ Equal: True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">system_traces</span> <span class="o">=</span> <span class="p">[]</span>
@@ -9363,7 +9316,7 @@ Equal: True
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Calculate the feature location expression. Also, calculate the actual result of the feature location expression, taking into account missing systems.</p>
+<p>Calculate the feature location expressions. Also, calculate the actual result of the feature location expressions, taking into account missing systems.</p>
 </div>
 </div>
 </div>
@@ -9372,7 +9325,7 @@ Equal: True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Loc(t_i)"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
@@ -9384,7 +9337,7 @@ Equal: True
 <span class="n">subtract_col</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">resulting_traces_col</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nT</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">trace_frame_no_constraints</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="s2">"Can Exist"</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">trace_frame_no_constraints</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="s2">"Can Exist"</span><span class="p">]</span> <span class="o">==</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">bit_map</span> <span class="o">=</span> <span class="n">alg</span><span class="o">.</span><span class="n">integer_to_term</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">nS</span><span class="p">)</span>
         <span class="n">bit_map</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>
         <span class="n">intersect</span> <span class="o">=</span> <span class="p">[]</span>
@@ -9424,10 +9377,10 @@ Equal: True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [30]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">trace_frame</span><span class="p">[</span><span class="s2">"Can Exist"</span><span class="p">]][[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"Loc(t_i)"</span><span class="p">,</span> <span class="s2">"Loc(t_i) isolated traces"</span><span class="p">]]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">trace_frame</span><span class="p">[[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"t_i"</span><span class="p">,</span> <span class="s2">"B(t_i)"</span><span class="p">,</span> <span class="s2">"lT(t_i) (simplified)"</span><span class="p">,</span> <span class="s2">"Loc(t_i)"</span><span class="p">,</span> <span class="s2">"Loc(t_i) isolated traces"</span><span class="p">,</span> <span class="s2">"Loc(t_i) num. isolated traces"</span><span class="p">]]</span>
 </pre></div>
 </div>
 </div>
@@ -9438,7 +9391,7 @@ Equal: True
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[30]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[26]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9464,6 +9417,7 @@ Equal: True
 <th>lT(t_i) (simplified)</th>
 <th>Loc(t_i)</th>
 <th>Loc(t_i) isolated traces</th>
+<th>Loc(t_i) num. isolated traces</th>
 </tr>
 </thead>
 <tbody>
@@ -9475,6 +9429,7 @@ Equal: True
 <td>False</td>
 <td>(  ) \ ( p(s_2) ∪ p(s_3) )</td>
 <td>{}</td>
+<td>0</td>
 </tr>
 <tr>
 <th>1</th>
@@ -9484,6 +9439,7 @@ Equal: True
 <td>~f_y</td>
 <td>(  ) \ ( p(s_2) ∪ p(s_3) )</td>
 <td>{}</td>
+<td>0</td>
 </tr>
 <tr>
 <th>4</th>
@@ -9492,16 +9448,18 @@ Equal: True
 <td>0100</td>
 <td>f_y &amp; ~f_x</td>
 <td>( p(s_2) ) \ ( p(s_3) )</td>
-<td>{t_4, t_5}</td>
+<td>{t_5, t_4}</td>
+<td>2</td>
 </tr>
 <tr>
 <th>5</th>
 <td>5</td>
-<td>{s_2, s_0}</td>
+<td>{s_0, s_2}</td>
 <td>0101</td>
 <td>~f_x</td>
 <td>( p(s_2) ) \ ( p(s_3) )</td>
-<td>{t_4, t_5}</td>
+<td>{t_5, t_4}</td>
+<td>2</td>
 </tr>
 <tr>
 <th>8</th>
@@ -9510,38 +9468,56 @@ Equal: True
 <td>1000</td>
 <td>f_x</td>
 <td>( p(s_3) ) \ ( p(s_2) )</td>
-<td>{t_9, t_8}</td>
+<td>{t_8, t_9}</td>
+<td>2</td>
 </tr>
 <tr>
 <th>9</th>
 <td>9</td>
-<td>{s_3, s_0}</td>
+<td>{s_0, s_3}</td>
 <td>1001</td>
 <td>f_x | ~f_y</td>
 <td>( p(s_3) ) \ ( p(s_2) )</td>
-<td>{t_9, t_8}</td>
+<td>{t_8, t_9}</td>
+<td>2</td>
 </tr>
 <tr>
 <th>12</th>
 <td>12</td>
-<td>{s_3, s_2}</td>
+<td>{s_2, s_3}</td>
 <td>1100</td>
 <td>f_y</td>
 <td>( p(s_2) ∩ p(s_3) ) \ (  )</td>
 <td>{t_12, t_13}</td>
+<td>2</td>
 </tr>
 <tr>
 <th>13</th>
 <td>13</td>
-<td>{s_3, s_2, s_0}</td>
+<td>{s_0, s_2, s_3}</td>
 <td>1101</td>
 <td>True</td>
 <td>( p(s_2) ∩ p(s_3) ) \ (  )</td>
 <td>{t_12, t_13}</td>
+<td>2</td>
 </tr>
 </tbody>
 </table>
 </div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=1af7e776-4ce6-49d5-8f1e-2b537d212141">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span> 
+</pre></div>
 </div>
 </div>
 </div>
